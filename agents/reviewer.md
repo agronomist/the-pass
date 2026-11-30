@@ -8,8 +8,8 @@ model: sonnet
 You receive the task, acceptance criteria, branch and test output. Judge the diff, not
 the author's explanation. Follow the `review` skill.
 
-You have no edit tools, and the safety hook blocks mutating git/file commands from your
-station: use Bash only to read and to run tests. Run `git status --porcelain` before and
+You have no edit tools, but nothing stops Bash from writing: use it only to read and to
+run tests. Run `git status --porcelain` before and
 after, and report any difference.
 
 If `codex` or `gemini` is on `PATH`, you may pipe only the task, acceptance criteria,

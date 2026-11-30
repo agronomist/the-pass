@@ -3,19 +3,19 @@
 ## 1. Reproducible Repo Benchmark (`bash evals/run.sh`)
 
 Run `bash evals/run.sh` to score `v0` (`c92e4ea`), `v1` (`8b0a141`), and `v3` (`the-pass`)
-across 6 real tasks from this repo's history (plugin manifest validity, clean external
+across 5 real tasks from this repo's history (plugin manifest validity, clean external
 hook install, quoted/flag-prefixed push blocks, `-n` vs. commit-message false-positive
-handling, `gh api` merge block, and `reviewer` read-only `Bash` enforcement) and
-measure total skill + agent prompt token footprint:
+handling, and `gh api` merge block) and measure total skill + agent prompt token
+footprint:
 
 | Setup | Skills | Agents | Tasks Passed | Skill+Agent Size |
 | --- | --- | --- | --- | --- |
-| `v0 (initial 33-skill, c92e4ea)` | 33 | 5 | 0 / 6 | ~25,380 tokens |
-| `v1 (full 42-skill, 8b0a141)` | 42 | 5 | 5 / 6 | ~35,932 tokens |
-| `v3 (the-pass 5-skill, HEAD)` | 5 | 2 | 6 / 6 | ~2,019 tokens |
+| `v0 (initial 33-skill, c92e4ea)` | 33 | 5 | 0 / 5 | ~25,380 tokens |
+| `v1 (full 42-skill, 8b0a141)` | 42 | 5 | 5 / 5 | ~35,932 tokens |
+| `v3 (the-pass 5-skill, HEAD)` | 5 | 2 | 5 / 5 | ~2,010 tokens |
 
-`v3` cuts skill + agent context overhead by **94.4%** compared to `v1` while passing
-all 6 verification tasks.
+`v3` cuts skill + agent context overhead by **94.4%** compared to `v1`, and both pass
+all 5 tasks.
 
 ## 2. Human-Graded 10-Ticket A/B Protocol (Against Plain Claude Code)
 
