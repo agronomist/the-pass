@@ -74,8 +74,9 @@ implementer's reasoning.
 
 - The hook blocks common accidental pushes outside `factory/*`, PR merges, skipped
   commit checks, and mutating git/file commands when called by the `reviewer` agent.
-  It reads the command line only, so scripts, aliases or interpreter code can bypass
-  it. Also turn on branch protection in GitHub.
+  It also reads scripts being run, git aliases and inline interpreter code, but values
+  built at run time and scripts created in the same command get past it. Also turn on
+  branch protection in GitHub.
 - Both agents are Claude models by default; if `codex` or `gemini` is on `PATH`,
   `reviewer` can pipe the diff to it for a cross-vendor second opinion.
 

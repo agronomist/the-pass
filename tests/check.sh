@@ -62,6 +62,54 @@ hook 0 'git branch -a' reviewer
 hook 0 'git branch --contains HEAD' reviewer
 hook 0 'git status --porcelain 2>/dev/null' reviewer
 
+hook 2 'echo \"$(git push origin main)\"'
+hook 2 'echo \"`git push origin main`\"'
+hook 2 'cat <<EOF\n$(git push origin main)\nEOF'
+hook 0 'cat <<\"EOF\"\n$(git push origin main)\nEOF'
+hook 0 'git commit -m \"$(cat <<EOF\nsmile :) don'"'"'t git push origin main\nEOF\n)\"'
+hook 0 'git push origin factory/x-$((1+1))'
+hook 2 'ssh host git push origin main'
+hook 2 'ssh -p 22 host \"git push origin main\"'
+hook 2 'docker exec app git push origin main'
+hook 2 'su bob -c \"git push origin main\"'
+hook 0 'echo git push origin main'
+hook 0 'brew install git gh'
+hook 0 'docker exec app git'
+hook 0 'python3'
+hook 2 'alias p=\"git push origin main\"; p'
+hook 2 'git -c alias.p=\"push origin main\" p'
+hook 2 'python3 -c \"import os; os.system(\\\"git push origin main\\\")\"'
+hook 2 'node -e \"run([\"git\",\"push\",\"origin\",\"main\"])\"'
+hook 2 'python3 <<EOF\nsubprocess.run([\"gh\", \"pr\", \"merge\", \"1\"])\nEOF'
+hook 0 'python3 -c \"print(1)\"'
+hook 2 'python3 -c \"open(\\\"a\\\",\\\"w\\\")\"' reviewer
+hook 0 'python3 -c \"print(open(\\\"a\\\").read())\"' reviewer
+hook 0 'bash tests/check.sh'
+hook 0 'bash install.sh --dry-run' reviewer
+
+# Script files and git aliases are read from the command's working directory
+fx="$(mktemp -d)"
+git -C "$fx" init -q
+git -C "$fx" config alias.ship-it 'push origin main'
+git -C "$fx" config alias.sneaky '!git push origin main'
+git -C "$fx" config alias.st 'status -s'
+printf '#!/bin/sh\ngit push origin main\n' > "$fx/bad.sh"; chmod +x "$fx/bad.sh"
+printf '#!/usr/bin/env python3\nimport os\nos.system("gh pr merge 1")\n' > "$fx/bad.py"
+printf '#!/bin/sh\nout=$(date)\necho "$out" > log\ngit push origin "$1"\necho "git push origin main"\n' > "$fx/ok.sh"; chmod +x "$fx/ok.sh"
+printf 'bash loop.sh\n' > "$fx/loop.sh"
+in_fx() { # expected-exit command [agent_type]
+  local rc=0
+  printf '{"cwd":"%s","agent_type":"%s","tool_input":{"command":"%s"}}' "$fx" "${3:-}" "$2" | "$BASH" hooks/pre-tool-guard.sh >/dev/null 2>&1 || rc=$?
+  [[ $rc == "$1" ]] || fail "hook returned $rc, expected $1 in fixture: $2 (agent=${3:-})"
+}
+for c in 'git ship-it' 'git sneaky' './bad.sh' 'bash bad.sh' 'sh -x ./bad.sh' 'source bad.sh' './bad.py' 'python3 bad.py'; do in_fx 2 "$c"; done
+for c in 'git st' './ok.sh' 'bash ok.sh' 'cat bad.sh' 'bash missing.sh' 'bash loop.sh'; do in_fx 0 "$c"; done
+in_fx 0 './ok.sh' reviewer
+rm -rf "$fx"
+
+long="$(printf 'word %.0s' $(seq 1 8000))"
+start=$SECONDS; hook 0 "git commit -m \\\"$long\\\""; (( SECONDS - start <= 4 )) || fail "hook too slow on a 40k command"
+
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ./install.sh "$tmp" >/dev/null
 for s in skills/*/; do [[ -f "$tmp/.claude/skills/$(basename "$s")/SKILL.md" ]] || fail "install missed $s"; done
