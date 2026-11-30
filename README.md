@@ -42,7 +42,8 @@ open pull requests, such as the [GitHub CLI](https://cli.github.com) signed in.
 Prefer files over a plugin? Clone this repo and run `./install.sh` (global) or
 `./install.sh /path/to/project`. Commands then have no prefix, such as `/ship`. The
 installer wires the safety hook only if the target has no `settings.json` yet, and
-warns otherwise.
+warns otherwise. It changes nothing if a skill, agent or hook of the same name already
+exists; preview with `./install.sh --dry-run`.
 
 ## Five skills
 
@@ -73,8 +74,8 @@ implementer's reasoning.
 
 - The hook blocks common accidental pushes outside `factory/*`, PR merges, skipped
   commit checks, and mutating git/file commands when called by the `reviewer` agent.
-  It is pattern matching and can be bypassed, so also turn on branch protection in
-  GitHub.
+  It reads the command line only, so scripts, aliases or interpreter code can bypass
+  it. Also turn on branch protection in GitHub.
 - Both agents are Claude models by default; if `codex` or `gemini` is on `PATH`,
   `reviewer` can pipe the diff to it for a cross-vendor second opinion.
 
