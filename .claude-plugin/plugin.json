@@ -1,6 +1,6 @@
 {
   "name": "the-pass",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Five skills (shape, ship, review, verify, learn), two agents and a safety hook for going from idea to verified draft PR.",
   "author": {
     "name": "agronomist",

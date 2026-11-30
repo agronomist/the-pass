@@ -72,18 +72,21 @@ implementer's reasoning.
 
 ## Safety
 
-- The hook blocks common accidental pushes outside `factory/*`, PR merges, skipped
-  commit checks, and mutating git/file commands when called by the `reviewer` agent.
-  It reads the command line only, so scripts, aliases or interpreter code can bypass
-  it. Also turn on branch protection in GitHub.
+- The hook catches common accidents: pushes to `main`, `master`, `production` or
+  `release`, pushes without a named branch, force pushes outside `factory/*`, PR
+  merges and skipped commit checks.
+- It is easy to bypass (`bash -c`, scripts, aliases), so turn on branch protection in
+  GitHub.
+- The `reviewer` agent has no edit tools, but nothing blocks it from writing through
+  Bash.
 - Both agents are Claude models by default; if `codex` or `gemini` is on `PATH`,
   `reviewer` can pipe the diff to it for a cross-vendor second opinion.
 
 ## Does it help?
 
-Run `bash evals/run.sh` to reproduce the 6-task regression and token-footprint
+Run `bash evals/run.sh` to reproduce the 5-task regression and token-footprint
 benchmark across this repository's versions (~94% smaller prompt footprint than the
-42-skill v1 stack while passing 6/6 structural & hook tasks). See
+42-skill v1 stack while passing 5/5 structural & hook tasks). See
 [`evals/`](evals/README.md) for the 10-ticket human-graded A/B protocol against plain
 Claude Code.
 

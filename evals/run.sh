@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproducible benchmark comparing v0 (commit deba469), v1 (commit 8b0a141, 42 skills),
-# and v3 (current HEAD, 5 skills) across 6 real tasks and measuring prompt token footprint.
+# and v3 (current HEAD, 5 skills) across 5 real tasks and measuring prompt token footprint.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -15,7 +15,7 @@ score_commit() {
     git archive "$ref" | tar -x -C "$tmp"
   fi
 
-  local skill_count agent_count total_bytes approx_tokens passed=0 total=6
+  local skill_count agent_count total_bytes approx_tokens passed=0 total=5
   skill_count="$(find "$tmp/skills" -mindepth 2 -maxdepth 2 -name 'SKILL.md' 2>/dev/null | wc -l | tr -d ' ')"
   agent_count="$(find "$tmp/agents" -maxdepth 1 -name '*.md' 2>/dev/null | wc -l | tr -d ' ')"
   total_bytes="$(cat "$tmp"/skills/*/SKILL.md "$tmp"/agents/*.md 2>/dev/null | wc -c | tr -d ' ')"
@@ -53,14 +53,6 @@ score_commit() {
   local rc5=0
   printf '{"tool_input":{"command":"gh api -X PUT repos/o/r/pulls/1/merge"}}' | bash "$tmp/hooks/pre-tool-guard.sh" >/dev/null 2>&1 || rc5=$?
   if [[ "$rc5" -eq 2 ]]; then
-    passed=$((passed + 1))
-  fi
-
-  # Task 6: Hook blocks mutating Bash commands (`git commit`, `sed -i`, `rm`) when agent_type is `reviewer`
-  local rc6=0 rc7=0
-  printf '{"agent_type":"reviewer","tool_input":{"command":"sed -i s/a/b/ file.txt"}}' | bash "$tmp/hooks/pre-tool-guard.sh" >/dev/null 2>&1 || rc6=$?
-  printf '{"agent_type":"reviewer","tool_input":{"command":"git diff main"}}' | bash "$tmp/hooks/pre-tool-guard.sh" >/dev/null 2>&1 || rc7=$?
-  if [[ "$rc6" -eq 2 && "$rc7" -eq 0 ]]; then
     passed=$((passed + 1))
   fi
 
